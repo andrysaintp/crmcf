@@ -1,0 +1,16 @@
+export default {
+  async fetch(request) {
+    const url = new URL(request.url);
+    // пропускаем только Bot API пути
+    if (!url.pathname.startsWith("/bot") && !url.pathname.startsWith("/file/bot")) {
+      return new Response("forbidden", { status: 403 });
+    }
+    const target = "https://api.telegram.org" + url.pathname + url.search;
+    const resp = await fetch(target, {
+      method: request.method,
+      headers: { "content-type": request.headers.get("content-type") || "application/json" },
+      body: ["GET", "HEAD"].includes(request.method) ? undefined : request.body,
+    });
+    return new Response(resp.body, { status: resp.status, headers: resp.headers });
+  },
+};
